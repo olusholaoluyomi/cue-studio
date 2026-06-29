@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Cue Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        surface: "var(--surface)", "on-surface": "var(--on-surface)", "surface-dim": "var(--surface-dim)",
+        "surface-bright": "var(--surface-bright)", "surface-container-lowest": "var(--surface-container-lowest)",
+        "surface-container-low": "var(--surface-container-low)", "surface-container": "var(--surface-container)",
+        "surface-container-high": "var(--surface-container-high)", "surface-container-highest": "var(--surface-container-highest)",
+        "surface-variant": "var(--surface-variant)", "on-surface-variant": "var(--on-surface-variant)",
+        background: "var(--background)", "on-background": "var(--on-background)",
+        primary: "var(--primary)", "on-primary": "var(--on-primary)",
+        "primary-container": "var(--primary-container)", "on-primary-container": "var(--on-primary-container)",
+        "primary-fixed": "var(--primary-fixed)", "primary-fixed-dim": "var(--primary-fixed-dim)",
+        "on-primary-fixed": "var(--on-primary-fixed)", "on-primary-fixed-variant": "var(--on-primary-fixed-variant)",
+        secondary: "var(--secondary)", "on-secondary": "var(--on-secondary)",
+        "secondary-container": "var(--secondary-container)", "on-secondary-container": "var(--on-secondary-container)",
+        tertiary: "var(--tertiary)", "on-tertiary": "var(--on-tertiary)",
+        error: "var(--error)", "on-error": "var(--on-error)",
+        "error-container": "var(--error-container)", "on-error-container": "var(--on-error-container)",
+        outline: "var(--outline)", "outline-variant": "var(--outline-variant)",
+        "inverse-surface": "var(--inverse-surface)", "inverse-on-surface": "var(--inverse-on-surface)",
+        "inverse-primary": "var(--inverse-primary)", "surface-tint": "var(--surface-tint)"
+      },
+      borderRadius: { DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", "2xl": "1rem", "3xl": "1.5rem", full: "9999px" },
+      spacing: { xs: "4px", sm: "8px", md: "16px", lg: "24px", xl: "40px", "2xl": "64px", "container-max": "1200px", "sidebar-width": "260px" },
+      fontFamily: { sans: ["Geist", "sans-serif"], mono: ["Geist", "monospace"] },
+      fontSize: {
+        "label-sm": ["12px", { lineHeight: "1", letterSpacing: "0.05em", fontWeight: "600" }],
+        "label-md": ["14px", { lineHeight: "1.2", letterSpacing: "0.01em", fontWeight: "500" }],
+        "body-md": ["16px", { lineHeight: "1.5", fontWeight: "400" }],
+        "body-lg": ["18px", { lineHeight: "1.6", fontWeight: "400" }],
+        "headline-md": ["24px", { lineHeight: "1.3", fontWeight: "500" }],
+        "headline-lg": ["32px", { lineHeight: "1.2", letterSpacing: "-0.01em", fontWeight: "600" }],
+        "display-lg": ["48px", { lineHeight: "1.1", letterSpacing: "-0.02em", fontWeight: "600" }]
+      }
+    }
+  }
+}
+</script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Geist', sans-serif; overflow: hidden; height: 100vh; transition: background 0.3s, color 0.3s; }
+.material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; vertical-align: middle; }
+.material-symbols-outlined.fill { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+
+html.dark { --surface: #0b1326; --on-surface: #dae2fd; --surface-dim: #0b1326; --surface-bright: #31394d; --surface-container-lowest: #060e20; --surface-container-low: #131b2e; --surface-container: #171f33; --surface-container-high: #222a3d; --surface-container-highest: #2d3449; --surface-variant: #2d3449; --on-surface-variant: #c6c5d5; --background: #0b1326; --on-background: #dae2fd; --primary: #bdc2ff; --on-primary: #131e8c; --primary-container: #818cf8; --on-primary-container: #101b8a; --primary-fixed: #e0e0ff; --primary-fixed-dim: #bdc2ff; --on-primary-fixed: #000767; --on-primary-fixed-variant: #2f3aa3; --secondary: #4fdbc8; --on-secondary: #003731; --secondary-container: #04b4a2; --on-secondary-container: #003f38; --error: #ffb4ab; --on-error: #690005; --error-container: #93000a; --on-error-container: #ffdad6; --outline: #908f9e; --outline-variant: #454653; --surface-tint: #bdc2ff; --glass-bg: rgba(23,31,51,0.5); --glass-border: rgba(255,255,255,0.05); --glass-card-bg: rgba(23,31,51,0.6); }
+html.light { --surface: #f7f9fb; --on-surface: #191c1e; --surface-dim: #d8dadc; --surface-bright: #f7f9fb; --surface-container-lowest: #ffffff; --surface-container-low: #f2f4f6; --surface-container: #eceef0; --surface-container-high: #e6e8ea; --surface-container-highest: #e0e3e5; --surface-variant: #e0e3e5; --on-surface-variant: #464554; --background: #f7f9fb; --on-background: #191c1e; --primary: #4648d4; --on-primary: #ffffff; --primary-container: #6063ee; --on-primary-container: #fffbff; --secondary: #515f74; --on-secondary: #ffffff; --secondary-container: #d5e3fc; --on-secondary-container: #57657a; --error: #ba1a1a; --on-error: #ffffff; --error-container: #ffdad6; --on-error-container: #93000a; --outline: #767586; --outline-variant: #c7c4d7; --surface-tint: #494bd6; --glass-bg: rgba(255,255,255,0.8); --glass-border: #e2e8f0; --glass-card-bg: rgba(255,255,255,0.7); }
+
+.glass-panel { background: var(--glass-bg); backdrop-filter: blur(20px); border: 1px solid var(--glass-border); }
+.glass-card { background: var(--glass-card-bg); backdrop-filter: blur(12px); border: 1px solid var(--glass-border); transition: all 0.3s ease; }
+.glass-card:hover { border-color: var(--primary); opacity: 0.85; transform: translateY(-2px); }
+.hover-lift { transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.hover-lift:hover { transform: translateY(-2px); }
+.pulse-primary { animation: pulse-primary 4s infinite cubic-bezier(0.4, 0, 0.6, 1); }
+@keyframes pulse-primary { 0%,100% { opacity: 0.15; } 50% { opacity: 0.3; } }
+.recording-pulse { animation: rec-pulse 2s infinite; }
+@keyframes rec-pulse { 0% { opacity: 1; transform: scale(1); } 50% { opacity: 0.6; transform: scale(0.98); } 100% { opacity: 1; transform: scale(1); } }
+.countdown-num { animation: countPop 1s ease-out; }
+@keyframes countPop { 0% { transform: scale(3); opacity: 0; } 50% { transform: scale(1); opacity: 1; } 100% { transform: scale(0.95); opacity: 0.8; } }
+.page { display: none; height: 100vh; width: 100vw; }
+.page.active { display: flex; }
+::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: transparent; } ::-webkit-scrollbar-thumb { background: var(--surface-container-highest); border-radius: 10px; }
+.layout-preview-box { aspect-ratio: 16/9; background: var(--surface-container-lowest); border-radius: 4px; overflow: hidden; position: relative; }
+.preview-screen { background: var(--surface-container-highest); } .preview-camera { background: var(--primary-container); }
+.layout-active { border-color: var(--primary) !important; background: color-mix(in srgb, var(--primary) 10%, transparent) !important; box-shadow: 0 0 20px color-mix(in srgb, var(--primary) 10%, transparent); }
+.toggle-active { background-color: var(--primary-container) !important; box-shadow: 0 0 15px color-mix(in srgb, var(--primary-container) 30%, transparent); }
+.waveform-bar { transition: height 0.1s ease-out; }
+.screen-preview { width: 100%; height: 100%; object-fit: contain; }
+.camera-preview { width: 100%; height: 100%; object-fit: cover; }
+#composite-canvas { width: 100%; height: 100%; object-fit: contain; }
+#playback-video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+</style>
+</head>
+<body class="bg-surface text-on-surface">
+
+<button id="theme-toggle" class="fixed bottom-6 left-6 z-[999] w-12 h-12 rounded-full glass-panel flex items-center justify-center cursor-pointer hover:scale-110 transition-all shadow-lg" onclick="toggleTheme()" title="Toggle theme">
+  <span class="material-symbols-outlined text-on-surface" id="theme-icon">light_mode</span>
+</button>
+
+<!-- ===== LAUNCH ===== -->
+<div class="page active flex-col" id="page-launch">
+  <header class="fixed top-0 left-0 w-full z-40 bg-surface/80 backdrop-blur-xl border-b border-outline-variant/20 px-xl h-16 flex justify-between items-center">
+    <span class="text-[24px] font-semibold tracking-tight text-on-surface">Cue Studio</span>
+    <div class="flex items-center gap-md">
+      <button class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors p-2 rounded-full hover:bg-surface-variant/50">help_outline</button>
+      <button class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors p-2 rounded-full hover:bg-surface-variant/50" onclick="navigate('settings')">settings</button>
+    </div>
+  </header>
+  <main class="relative flex-grow flex flex-col items-center justify-center px-lg text-center overflow-hidden">
+    <div class="absolute inset-0 pointer-events-none">
+      <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary/10 blur-[120px] rounded-full pulse-primary"></div>
+      <div class="absolute bottom-0 left-0 w-full h-1/2 bg-gradient-to-t from-surface-container-lowest to-transparent opacity-60"></div>
+    </div>
+    <div class="relative z-10 max-w-2xl w-full flex flex-col items-center">
+      <div class="mb-xl w-24 h-24 rounded-[2rem] bg-gradient-to-tr from-primary via-primary-container to-secondary flex items-center justify-center shadow-2xl shadow-primary/20">
+        <span class="material-symbols-outlined fill text-on-primary-fixed text-[48px]">videocam</span>
+      </div>
+      <h1 class="text-display-lg font-semibold tracking-tighter text-on-surface mb-md">Cue Studio</h1>
+      <p class="text-body-lg text-on-surface-variant max-w-md mb-2xl">Record your screen and camera, <span class="text-primary italic font-medium">beautifully.</span></p>
+      <div class="flex flex-col sm:flex-row items-center gap-lg w-full justify-center">
+        <button class="flex items-center justify-center gap-md bg-primary text-on-primary px-2xl py-lg rounded-xl hover:brightness-110 active:scale-95 transition-all shadow-xl shadow-primary/20 w-full sm:w-auto" onclick="navigate('source')">
+          <span class="material-symbols-outlined fill text-[20px]">add_circle</span> New Recording
+        </button>
+        <button class="flex items-center justify-center gap-md bg-surface-container-high hover:bg-surface-variant text-on-surface px-2xl py-lg rounded-xl hover-lift active:scale-95 transition-all border border-outline-variant/20 w-full sm:w-auto" onclick="navigate('library')">
+          <span class="material-symbols-outlined text-[20px]">video_library</span> Past Recordings
+        </button>
+      </div>
+    </div>
+    <div class="absolute bottom-12 left-0 w-full flex justify-center gap-lg px-lg opacity-40">
+      <div class="flex items-center gap-xs text-label-sm text-on-surface-variant"><span class="material-symbols-outlined text-[16px]">high_quality</span>4K</div>
+      <div class="flex items-center gap-xs text-label-sm text-on-surface-variant"><span class="material-symbols-outlined text-[16px]">speed</span>60 FPS</div>
+      <div class="flex items-center gap-xs text-label-sm text-on-surface-variant"><span class="material-symbols-outlined text-[16px]">cloud_upload</span>INSTANT SHARE</div>
+    </div>
+  </main>
+</div>
+
+<!-- ===== SOURCE SELECTION ===== -->
+<div class="page flex-col" id="page-source">
+  <div class="flex h-screen">
+    <aside class="w-[260px] h-screen bg-surface-container border-r border-outline-variant/20 flex flex-col py-xl px-lg flex-shrink-0">
+      <div class="mb-xl"><h2 class="text-headline-md font-bold">Cue Studio</h2><p class="text-label-sm text-on-surface-variant opacity-70">Solo Creator Mode</p></div>
+      <nav class="flex-1 space-y-1">
+        <a class="flex items-center gap-md text-on-surface-variant px-4 py-3 hover:bg-surface-variant/50 rounded-lg transition-all" onclick="navigate('launch')"><span class="material-symbols-outlined">home</span><span class="text-label-md">Home</span></a>
+        <a class="flex items-center gap-md text-primary font-bold border-l-2 border-primary bg-surface-container-high px-4 py-3 rounded-r-lg" onclick="navigate('source')"><span class="material-symbols-outlined fill">videocam</span><span class="text-label-md">Record</span></a>
+        <a class="flex items-center gap-md text-on-surface-variant px-4 py-3 hover:bg-surface-variant/50 rounded-lg transition-all" onclick="navigate('library')"><span class="material-symbols-outlined">video_library</span><span class="text-label-md">Library</span></a>
+        <a class="flex items-center gap-md text-on-surface-variant px-4 py-3 hover:bg-surface-variant/50 rounded-lg transition-all" onclick="navigate('launch')"><span class="material-symbols-outlined">equalizer</span><span class="text-label-md">Analytics</span></a>
+        <a class="flex items-center gap-md text-on-surface-variant px-4 py-3 hover:bg-surface-variant/50 rounded-lg transition-all" onclick="navigate('settings')"><span class="material-symbols-outlined">settings</span><span class="text-label-md">Settings</span></a>
+      </nav>
+      <div class="mt-auto"><button class="w-full py-3 bg-primary/20 text-primary rounded-xl text-label-md hover:bg-primary/30 transition-all">Support</button></div>
+    </aside>
+    <main class="flex-1 flex flex-col">
+      <header class="h-16 flex items-center justify-between px-xl bg-surface/80 backdrop-blur-xl border-b border-outline-variant/20">
+        <h2 class="text-headline-md font-semibold">Source Selection</h2>
+        <button class="text-on-surface-variant hover:text-primary transition-colors" onclick="navigate('launch')"><span class="material-symbols-outlined">close</span></button>
+      </header>
+      <div class="flex-1 overflow-y-auto p-xl">
+        <div class="max-w-container-max mx-auto">
+          <h3 class="text-headline-lg mb-sm">Choose your sources</h3>
+          <p class="text-body-md text-on-surface-variant mb-xl max-w-xl">Select screen, camera, and audio sources.</p>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-xl">
+            <!-- Screen -->
+            <div class="glass-panel rounded-2xl p-xl">
+              <div class="flex items-center gap-md mb-lg"><span class="material-symbols-outlined fill text-primary">present_to_all</span><h4 class="text-headline-md">Screen</h4></div>
+              <div class="bg-surface-container-lowest rounded-xl aspect-video mb-lg flex items-center justify-center border border-outline-variant/20 overflow-hidden" id="screen-preview-box">
+                <video class="screen-preview" id="screen-preview" autoplay playsinline muted style="display:none"></video>
+                <div class="text-center p-lg" id="screen-placeholder"><span class="material-symbols-outlined text-[48px] text-on-surface-variant opacity-40">monitor</span><p class="text-label-md text-on-surface-variant mt-sm">No screen selected</p></div>
+              </div>
+              <button class="w-full py-3 bg-primary text-on-primary rounded-xl text-label-md hover:brightness-110 transition-all" id="select-screen-btn" onclick="selectScreen()">
+                <span class="material-symbols-outlined fill text-[18px]">present_to_all</span> Select Screen
+              </button>
+              <div id="screen-info" class="mt-3 text-label-sm text-on-surface-variant text-center hidden"></div>
+            </div>
+            <!-- Camera -->
+            <div class="glass-panel rounded-2xl p-xl">
+              <div class="flex items-center gap-md mb-lg"><span class="material-symbols-outlined fill text-primary">videocam</span><h4 class="text-headline-md">Camera</h4></div>
+              <div class="bg-surface-container-lowest rounded-xl aspect-video mb-lg flex items-center justify-center border border-outline-variant/20 overflow-hidden" id="camera-preview-box">
+                <video class="camera-preview" id="camera-preview" autoplay playsinline muted style="display:none"></video>
+                <div class="text-center p-lg" id="camera-placeholder"><span class="material-symbols-outlined text-[48px] text-on-surface-variant opacity-40">face_cam</span><p class="text-label-md text-on-surface-variant mt-sm">No camera selected</p></div>
+              </div>
+              <select class="w-full bg-surface-container-high border border-outline-variant/20 rounded-xl p-3 text-body-md mb-lg focus:ring-2 focus:ring-primary/20" id="camera-select">
+                <option value="">Select a camera...</option>
+              </select>
+              <div class="flex gap-2">
+                <button class="flex-1 py-3 bg-primary text-on-primary rounded-xl text-label-md hover:brightness-110 transition-all" onclick="selectCamera()"><span class="material-symbols-outlined fill text-[18px]">videocam</span> Start Camera</button>
+                <button class="py-3 px-4 bg-surface-container-high text-on-surface rounded-xl text-label-md hover:bg-surface-variant transition-all" onclick="stopCamera()"><span class="material-symbols-outlined">close</span></button>
+              </div>
+              <button class="mt-2 text-label-sm text-primary" onclick="refreshCameras()">Refresh cameras</button>
+            </div>
+          </div>
+          <!-- Audio & Next -->
+          <div class="flex items-center gap-xl mt-xl pt-xl border-t border-outline-variant/20">
+            <div class="flex-1">
+              <label class="text-label-sm text-on-surface-variant block mb-2">Microphone</label>
+              <select class="w-full bg-surface-container-high border border-outline-variant/20 rounded-xl p-4 text-body-md focus:ring-2 focus:ring-primary/20" id="mic-select"></select>
+              <button class="mt-2 text-label-sm text-primary" onclick="refreshMics()">Refresh devices</button>
+            </div>
+            <button class="px-2xl py-4 bg-primary text-on-primary rounded-xl text-headline-md flex items-center gap-md hover:brightness-110 active:scale-95 transition-all" id="next-to-layout-btn" onclick="navigate('layout')" disabled style="opacity:0.4">
+              <span>Next</span><span class="material-symbols-outlined">arrow_forward</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ===== LAYOUT PICKER ===== -->
+<div class="page flex-col" id="page-layout">
+  <div class="flex h-screen">
+    <aside class="w-[260px] h-screen bg-surface-container border-r border-outline-variant/20 flex flex-col py-xl px-lg flex-shrink-0">
+      <div class="mb-xl"><h2 class="text-headline-md font-bold">Creator Hub</h2><p class="text-label-sm text-on-surface-variant opacity-60">Solo Mode</p></div>
+      <nav class="flex-1 space-y-1">
+        <a class="flex items-center gap-md text-on-surface-variant px-4 py-3 hover:bg-surface-variant/50 rounded-lg transition-all" onclick="navigate('launch')"><span class="material-symbols-outlined">home</span><span class="text-label-md">Home</span></a>
+        <a class="flex items-center gap-md text-primary font-bold border-l-2 border-primary bg-primary/5 px-4 py-3 rounded-r-lg" onclick="navigate('source')"><span class="material-symbols-outlined fill">video_library</span><span class="text-label-md">Layouts</span></a>
+        <a class="flex items-center gap-md text-on-surface-variant px-4 py-3 hover:bg-surface-variant/50 rounded-lg transition-all" onclick="navigate('launch')"><span class="material-symbols-outlined">equalizer</span><span class="text-label-md">Analytics</span></a>
+        <a class="flex items-center gap-md text-on-surface-variant px-4 py-3 hover:bg-surface-variant/50 rounded-lg transition-all" onclick="navigate('settings')"><span class="material-symbols-outlined">settings</span><span class="text-label-md">Settings</span></a>
+      </nav>
+      <div class="mt-auto flex items-center gap-md px-4 py-3"><div class="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center text-[10px] font-bold text-on-primary-fixed">CS</div><div><span class="text-label-md block">Cue Studio</span><span class="text-[10px] text-on-surface-variant uppercase tracking-widest">Pro Tier</span></div></div>
+    </aside>
+    <main class="flex-1 flex flex-col">
+      <header class="h-16 flex items-center justify-between px-xl bg-surface/80 backdrop-blur-xl border-b border-outline-variant/20">
+        <h2 class="text-headline-md font-semibold">Layouts</h2>
+        <div class="flex items-center gap-lg">
+          <button class="text-on-surface-variant hover:text-primary transition-colors"><span class="material-symbols-outlined">help_outline</span></button>
+          <button class="text-on-surface-variant hover:text-primary transition-colors" onclick="navigate('settings')"><span class="material-symbols-outlined">settings</span></button>
+          <button class="text-on-surface-variant hover:text-primary transition-colors" onclick="navigate('launch')"><span class="material-symbols-outlined">close</span></button>
+        </div>
+      </header>
+      <div class="flex-1 overflow-y-auto p-xl">
+        <div class="max-w-container-max mx-auto">
+          <h3 class="text-headline-lg mb-sm">Choose your perspective</h3>
+          <p class="text-body-md text-on-surface-variant mb-xl max-w-xl">Select a visual arrangement for your recording.</p>
+          <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-lg mb-2xl">
+            <button class="glass-card p-lg rounded-xl flex flex-col gap-md text-left layout-active" data-layout="side" onclick="selectLayout(this)">
+              <div class="layout-preview-box flex p-xs gap-xs"><div class="preview-screen flex-1 rounded-sm"></div><div class="preview-camera flex-1 rounded-sm"></div></div>
+              <div><span class="text-label-md block">Side-by-Side</span><span class="text-label-sm opacity-50">Balanced Split</span></div>
+            </button>
+            <button class="glass-card p-lg rounded-xl flex flex-col gap-md text-left" data-layout="stacked" onclick="selectLayout(this)">
+              <div class="layout-preview-box flex flex-col p-xs gap-xs"><div class="preview-screen flex-1 rounded-sm"></div><div class="preview-camera flex-1 rounded-sm"></div></div>
+              <div><span class="text-label-md block">Stacked</span><span class="text-label-sm opacity-50">Vertical Priority</span></div>
+            </button>
+            <button class="glass-card p-lg rounded-xl flex flex-col gap-md text-left" data-layout="pip" onclick="selectLayout(this)">
+              <div class="layout-preview-box"><div class="preview-screen w-full h-full"></div><div class="preview-camera absolute bottom-2 right-2 w-10 h-10 rounded-full border-2 border-surface shadow-lg"></div></div>
+              <div><span class="text-label-md block">Picture-in-Picture</span><span class="text-label-sm opacity-50">Streamer Classic</span></div>
+            </button>
+            <button class="glass-card p-lg rounded-xl flex flex-col gap-md text-left" data-layout="narrator" onclick="selectLayout(this)">
+              <div class="layout-preview-box flex flex-col"><div class="preview-screen flex-[4]"></div><div class="preview-camera flex-1 border-t border-surface/50"></div></div>
+              <div><span class="text-label-md block">Narrator</span><span class="text-label-sm opacity-50">Context Bar</span></div>
+            </button>
+            <button class="glass-card p-lg rounded-xl flex flex-col gap-md text-left" data-layout="camera" onclick="selectLayout(this)">
+              <div class="layout-preview-box"><div class="preview-camera w-full h-full"></div><div class="preview-screen absolute top-2 right-2 w-16 h-10 rounded-sm border border-surface/50 shadow-md"></div></div>
+              <div><span class="text-label-md block">Camera Focus</span><span class="text-label-sm opacity-50">Camera Dominant</span></div>
+            </button>
+          </div>
+          <div class="flex justify-end pt-xl border-t border-outline-variant/20">
+            <button class="px-2xl py-4 bg-primary text-on-primary rounded-xl text-headline-md flex items-center gap-md hover:shadow-[0_0_30px_rgba(189,194,255,0.3)] transition-all active:scale-95" onclick="startSession()">
+              <span>Enter Studio</span><span class="material-symbols-outlined">fiber_manual_record</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ===== RECORD PAGE ===== -->
+<div class="page flex-col" id="page-record">
+  <header class="fixed top-0 left-0 w-full z-40 flex justify-between items-center h-16 px-xl bg-surface/40 backdrop-blur-xl border-b border-outline-variant/20" id="rec-top-bar">
+    <div class="flex items-center gap-sm">
+      <span class="text-headline-md font-semibold tracking-tight">Cue Studio</span>
+      <div class="ml-md px-3 py-1 rounded-full bg-surface-container-high border border-outline-variant/20 text-label-sm uppercase tracking-widest text-primary" id="rec-mode-badge">Live Preview</div>
+    </div>
+    <div class="flex items-center gap-md">
+      <button class="p-2 text-on-surface-variant hover:text-primary transition-all" onclick="showOverlay('quick-settings-panel')"><span class="material-symbols-outlined">settings</span></button>
+      <button class="p-2 text-on-surface-variant hover:text-primary transition-all"><span class="material-symbols-outlined">help_outline</span></button>
+      <button class="flex items-center gap-sm px-4 py-2 rounded-xl bg-surface-container-high border border-outline-variant/20 text-on-surface hover:bg-surface-container-highest transition-colors" onclick="exitRecord()"><span class="material-symbols-outlined text-[18px]">close</span><span class="text-label-md">Exit</span></button>
+    </div>
+  </header>
+  <main class="relative w-screen h-screen bg-surface-container-lowest flex items-center justify-center p-md">
+    <div class="relative w-full h-full max-w-[1600px] max-h-[900px] rounded-2xl overflow-hidden shadow-2xl border border-outline-variant/20 bg-black flex items-center justify-center" id="rec-canvas">
+      <video id="composite-video" autoplay playsinline muted style="width:100%;height:100%;object-fit:contain;display:none"></video>
+      <canvas id="composite-canvas" style="display:none"></canvas>
+      <div class="absolute inset-0 flex items-center justify-center" id="rec-placeholder">
+        <div class="text-center"><span class="material-symbols-outlined text-[64px] text-on-surface-variant opacity-30">videocam</span><p class="text-headline-md text-on-surface-variant opacity-50 mt-md">Live Preview</p></div>
+      </div>
+      <div class="absolute bottom-10 right-10 w-[280px] aspect-video rounded-xl border-2 border-primary/40 shadow-2xl overflow-hidden z-20" id="pip-container" style="display:none">
+        <video id="pip-video" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover"></video>
+        <div class="absolute top-3 left-3 px-2 py-1 rounded bg-black/60 backdrop-blur-md text-[10px] font-bold text-white uppercase"><span class="w-1.5 h-1.5 rounded-full bg-error recording-pulse"></span> Camera</div>
+      </div>
+      <div class="absolute top-10 left-10 z-30 flex items-center gap-3 px-4 py-2 glass-panel rounded-full" id="rec-hud">
+        <span class="material-symbols-outlined text-primary">aspect_ratio</span>
+        <span class="text-label-md" id="rec-resolution">Selecting sources...</span>
+      </div>
+      <div class="absolute inset-0 flex items-center justify-center z-40 pointer-events-none">
+        <div class="flex flex-col items-center gap-6 pointer-events-auto">
+          <button class="group/btn relative w-32 h-32 flex items-center justify-center rounded-full bg-primary text-on-primary-container shadow-[0_0_50px_rgba(189,194,255,0.3)] hover:scale-105 active:scale-95 transition-all duration-300" id="record-btn">
+            <span class="material-symbols-outlined fill text-[48px]" id="record-icon">fiber_manual_record</span>
+            <span class="absolute inset-0 rounded-full border-4 border-primary opacity-20 scale-125 group-hover/btn:animate-ping" id="record-ring"></span>
+          </button>
+          <div class="flex flex-col items-center gap-1 opacity-80">
+            <span class="text-headline-md tracking-tight" id="timer-display">00:00:00</span>
+            <span class="text-label-sm uppercase tracking-widest text-primary-container" id="status-text">Ready to Record</span>
+          </div>
+        </div>
+      </div>
+      <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-sm px-lg py-sm glass-panel rounded-2xl z-30" id="rec-controls">
+        <button class="p-3 rounded-xl hover:bg-white/10 transition-colors text-on-surface" id="mic-toggle"><span class="material-symbols-outlined fill" id="mic-icon">mic</span></button>
+        <div class="w-px h-8 bg-outline-variant/30 mx-sm"></div>
+        <button class="p-3 rounded-xl hover:bg-white/10 transition-colors text-on-surface-variant hover:text-on-surface" onclick="showOverlay('quick-settings-panel')"><span class="material-symbols-outlined">tune</span></button>
+        <button class="p-3 rounded-xl hover:bg-white/10 transition-colors text-on-surface-variant hover:text-on-surface" onclick="navigate('video-over')"><span class="material-symbols-outlined">overlay</span></button>
+      </div>
+    </div>
+  </main>
+  <footer class="fixed bottom-6 right-6 z-40 flex items-center gap-4 text-on-surface-variant px-5 py-2.5 glass-panel rounded-full">
+    <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-secondary shadow-[0_0_8px_#4fdbc8]"></span><span class="text-label-sm" id="fps-display">0 FPS</span></span>
+    <span class="border-l border-outline-variant/20 pl-4 text-label-sm" id="disk-display">Checking...</span>
+  </footer>
+</div>
+
+<!-- ===== COUNTDOWN OVERLAY ===== -->
+<div class="fixed inset-0 z-50 bg-black/80 flex items-center justify-center" id="page-countdown" style="display:none">
+  <div class="text-center">
+    <div class="countdown-num text-[200px] font-bold text-primary leading-none" id="countdown-number">3</div>
+    <p class="text-headline-md text-on-surface mt-lg opacity-70" id="countdown-label">Get ready...</p>
+  </div>
+</div>
+
+<!-- ===== PAUSED OVERLAY ===== -->
+<div class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center" id="page-paused" style="display:none">
+  <div class="glass-panel border border-outline-variant/20 rounded-2xl p-2xl max-w-md w-full text-center shadow-2xl">
+    <div class="mb-lg inline-flex items-center justify-center w-20 h-20 rounded-full bg-surface-container-highest border border-outline-variant/30 text-primary">
+      <span class="material-symbols-outlined fill text-5xl">pause</span>
+    </div>
+    <h2 class="text-display-lg text-on-surface mb-xs">Recording Paused</h2>
+    <p class="text-body-lg text-on-surface-variant mb-xl opacity-80">Take a breath. Your creative flow is safe.</p>
+    <div class="mb-2xl py-md px-xl bg-surface-container-low rounded-xl border border-outline-variant/30 inline-block">
+      <span class="font-mono text-4xl font-bold tracking-widest text-primary" id="paused-timer">00:00</span>
+      <div class="text-label-sm uppercase tracking-tighter text-on-surface-variant mt-1 opacity-50">Current Duration</div>
+    </div>
+    <div class="flex flex-col gap-md">
+      <button class="flex items-center justify-center gap-md py-lg px-xl bg-primary text-on-primary rounded-xl font-bold text-lg hover:bg-primary-container transition-all shadow-lg active:scale-[0.98]" onclick="resumeRecording()"><span class="material-symbols-outlined fill">play_arrow</span> Resume Recording</button>
+      <div class="flex gap-md">
+        <button class="flex-1 flex items-center justify-center gap-sm py-md px-lg bg-surface-container-high text-secondary border border-secondary/30 rounded-xl text-label-md hover:bg-secondary/10 transition-all active:scale-[0.98]" onclick="stopRecordingSave()"><span class="material-symbols-outlined">stop</span> Stop & Save</button>
+        <button class="flex-1 flex items-center justify-center gap-sm py-md px-lg bg-surface-container-high text-error border border-error/30 rounded-xl text-label-md hover:bg-error/10 transition-all active:scale-[0.98]" onclick="discardRecording()"><span class="material-symbols-outlined">delete</span> Discard</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== QUICK SETTINGS ===== -->
+<div class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center" id="page-quick-settings-panel" style="display:none" onclick="if(event.target===this)closeOverlay('quick-settings-panel')">
+  <div class="glass-panel rounded-2xl p-xl w-96 shadow-2xl" onclick="event.stopPropagation()">
+    <div class="flex items-center justify-between mb-xl"><div class="flex items-center gap-md"><span class="material-symbols-outlined fill text-primary">bolt</span><h3 class="text-label-md font-bold text-on-surface">Quick Settings</h3></div><button class="p-1 hover:bg-white/10 rounded-lg transition-colors" onclick="closeOverlay('quick-settings-panel')"><span class="material-symbols-outlined text-on-surface-variant">close</span></button></div>
+    <div class="space-y-lg">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-md"><div class="w-10 h-10 rounded-xl bg-surface-bright items-center justify-center flex border border-outline-variant/30 hidden"><span class="material-symbols-outlined text-on-surface-variant">volume_up</span></div><div><span class="text-label-md">System Audio</span><span class="text-[11px] text-on-surface-variant block">Capture background sound</span></div></div>
+        <button class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors bg-surface-container-highest" id="sys-audio-toggle" onclick="this.classList.toggle('toggle-active'); this.querySelector('span').classList.toggle('translate-x-5')"><span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition translate-x-0"></span></button>
+      </div>
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-md"><div class="w-10 h-10 rounded-xl bg-surface-bright items-center justify-center flex border border-outline-variant/30"><span class="material-symbols-outlined fill text-primary">mic</span></div><div><span class="text-label-md">Microphone</span><span class="text-[11px] text-primary font-bold block" id="qs-mic-name">None</span></div></div>
+        <button class="p-md hover:bg-white/10 rounded-xl transition-all" onclick="document.getElementById('mic-select').value=''; refreshMics()"><span class="material-symbols-outlined text-on-surface-variant">refresh</span></button>
+      </div>
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-md"><div class="w-10 h-10 rounded-xl bg-surface-bright items-center justify-center flex border border-outline-variant/30"><span class="material-symbols-outlined text-on-surface-variant">flip_camera_ios</span></div><div><span class="text-label-md">Mirror Camera</span><span class="text-[11px] text-on-surface-variant block">Flip output horizontally</span></div></div>
+        <button class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors bg-surface-container-highest" onclick="mirrorCamera=!mirrorCamera; this.classList.toggle('toggle-active'); this.querySelector('span').classList.toggle('translate-x-5')"><span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition translate-x-0"></span></button>
+      </div>
+      <div class="pt-md border-t border-outline-variant/20">
+        <label class="text-label-sm text-on-surface-variant block mb-2">Video Quality</label>
+        <select class="w-full bg-surface-container-high border border-outline-variant/20 rounded-xl p-3 text-body-md" id="quality-select">
+          <option value="high">High (Best quality, larger file)</option>
+          <option value="medium" selected>Medium (Balanced)</option>
+          <option value="low">Low (Smaller file)</option>
+        </select>
+      </div>
+    </div>
+    <div class="mt-xl flex gap-md"><button class="flex-1 py-2 rounded-xl bg-white/5 border border-outline-variant/20 text-label-sm text-on-surface hover:bg-white/10 transition-all" onclick="closeOverlay('quick-settings-panel')">Cancel</button><button class="flex-1 py-2 rounded-xl bg-primary text-on-primary text-label-sm hover:brightness-110 active:scale-95 transition-all" onclick="closeOverlay('quick-settings-panel')">Apply</button></div>
+  </div>
+</div>
+
+<!-- ===== RECORDING COMPLETE ===== -->
+<div class="page flex-col" id="page-complete">
+  <div class="flex h-screen">
+    <aside class="w-[260px] h-screen bg-surface-container border-r border-outline-variant/20 flex flex-col py-xl px-lg flex-shrink-0">
+      <div class="mb-xl"><h2 class="text-headline-md font-bold">Cue Studio</h2><p class="text-label-sm text-on-surface-variant opacity-70">Review</p></div>
+      <nav class="flex-1 space-y-1">
+        <a class="flex items-center gap-md text-on-surface-variant px-4 py-3 hover:bg-surface-variant/50 rounded-lg transition-all" onclick="navigate('launch')"><span class="material-symbols-outlined">home</span><span class="text-label-md">Home</span></a>
+        <a class="flex items-center gap-md text-primary font-bold border-l-2 border-primary bg-surface-container-high px-4 py-3 rounded-r-lg" onclick="navigate('source')"><span class="material-symbols-outlined fill">video_library</span><span class="text-label-md">Recording</span></a>
+      </nav>
+      <div class="mt-auto"><button class="w-full bg-primary-container text-on-primary-container py-3 rounded-xl text-label-md hover:opacity-90 transition-all" onclick="navigate('source')"><span class="material-symbols-outlined">videocam</span> New Recording</button></div>
+    </aside>
+    <main class="flex-1 flex flex-col">
+      <header class="h-16 flex items-center justify-between px-xl bg-surface/80 backdrop-blur-xl border-b border-outline-variant/20">
+        <div class="flex items-center gap-md"><span class="text-headline-md font-bold">Recording Saved</span><span class="bg-secondary/20 text-secondary px-3 py-1 rounded-full text-label-sm"><span class="w-2 h-2 rounded-full bg-secondary inline-block mr-1"></span> Complete</span></div>
+        <button class="text-on-surface-variant hover:text-primary transition-colors" onclick="navigate('launch')"><span class="material-symbols-outlined">close</span></button>
+      </header>
+      <div class="flex-1 overflow-y-auto p-xl">
+        <div class="max-w-container-max mx-auto">
+          <div class="glass-panel rounded-2xl overflow-hidden mb-xl">
+            <div class="aspect-video bg-surface-container-highest flex items-center justify-center overflow-hidden" id="playback-container">
+              <video id="playback-video" controls style="width:100%;height:100%;display:none"></video>
+              <div class="text-center" id="playback-placeholder"><span class="material-symbols-outlined text-[64px] text-primary opacity-60">check_circle</span><p class="text-headline-md text-on-surface mt-md">Recording Complete</p></div>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-xl">
+            <div class="glass-panel rounded-xl p-xl lg:col-span-2">
+              <h4 class="text-headline-md mb-lg">Details</h4>
+              <div class="space-y-4">
+                <div class="flex justify-between py-3 border-b border-outline-variant/20"><span class="text-on-surface-variant">File Name</span><span class="font-medium" id="complete-filename">-</span></div>
+                <div class="flex justify-between py-3 border-b border-outline-variant/20"><span class="text-on-surface-variant">Duration</span><span class="font-medium" id="complete-duration">-</span></div>
+                <div class="flex justify-between py-3 border-b border-outline-variant/20"><span class="text-on-surface-variant">Resolution</span><span class="font-medium" id="complete-resolution">-</span></div>
+                <div class="flex justify-between py-3"><span class="text-on-surface-variant">File Size</span><span class="font-medium" id="complete-size">-</span></div>
+              </div>
+            </div>
+            <div class="glass-panel rounded-xl p-xl space-y-4">
+              <h4 class="text-headline-md">Actions</h4>
+              <button class="w-full py-3 bg-primary text-on-primary rounded-xl text-label-md flex items-center justify-center gap-md hover:brightness-110 transition-all" id="play-btn" onclick="playRecording()"><span class="material-symbols-outlined">play_arrow</span> Play</button>
+              <button class="w-full py-3 bg-surface-container-high text-on-surface rounded-xl text-label-md flex items-center justify-center gap-md hover:bg-surface-variant transition-all" onclick="exportRecording()"><span class="material-symbols-outlined">download</span> Export As...</button>
+              <button class="w-full py-3 bg-surface-container-high text-on-surface rounded-xl text-label-md flex items-center justify-center gap-md hover:bg-surface-variant transition-all" onclick="showInFolder()"><span class="material-symbols-outlined">folder_open</span> Show in Folder</button>
+              <button class="w-full py-3 bg-surface-container-high text-error rounded-xl text-label-md flex items-center justify-center gap-md hover:bg-error/10 transition-all" onclick="deleteRecording()"><span class="material-symbols-outlined">delete</span> Delete</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ===== VIDEO-OVER STUDIO ===== -->
+<div class="page flex-col" id="page-video-over">
+  <div class="flex h-screen">
+    <aside class="w-[260px] h-screen bg-surface-container border-r border-outline-variant/20 flex flex-col py-xl px-lg flex-shrink-0">
+      <div class="mb-xl"><h2 class="text-headline-md font-bold">Cue Studio</h2><p class="text-label-sm text-on-surface-variant opacity-70">Post-Production</p></div>
+      <nav class="flex-1 space-y-1">
+        <a class="flex items-center gap-md text-on-surface-variant px-4 py-3 hover:bg-surface-variant/50 rounded-lg transition-all" onclick="navigate('launch')"><span class="material-symbols-outlined">home</span><span class="text-label-md">Home</span></a>
+        <a class="flex items-center gap-md text-primary font-bold border-l-2 border-primary bg-surface-container-high px-4 py-3 rounded-r-lg" onclick="navigate('video-over')"><span class="material-symbols-outlined fill">videocam</span><span class="text-label-md">Studio</span></a>
+        <a class="flex items-center gap-md text-on-surface-variant px-4 py-3 hover:bg-surface-variant/50 rounded-lg transition-all" onclick="navigate('library')"><span class="material-symbols-outlined">video_library</span><span class="text-label-md">Library</span></a>
+        <a class="flex items-center gap-md text-on-surface-variant px-4 py-3 hover:bg-surface-variant/50 rounded-lg transition-all" onclick="navigate('settings')"><span class="material-symbols-outlined">settings</span><span class="text-label-md">Settings</span></a>
+      </nav>
+      <div class="mt-auto"><button class="w-full text-on-surface-variant rounded-xl text-label-sm py-2 hover:text-primary transition-all" onclick="navigate('launch')">Back to Home</button></div>
+    </aside>
+    <main class="flex-1 flex flex-col">
+      <header class="h-16 flex items-center justify-between px-xl bg-surface/80 backdrop-blur-xl border-b border-outline-variant/20">
+        <div class="flex items-center gap-md"><h2 class="text-headline-md font-semibold">Video-over Studio</h2><div class="px-3 py-1 rounded-full bg-tertiary/20 text-tertiary text-label-sm">BETA</div></div>
+        <div class="flex items-center gap-md">
+          <button class="text-on-surface-variant hover:text-primary transition-colors"><span class="material-symbols-outlined">undo</span></button>
+          <button class="text-on-surface-variant hover:text-primary transition-colors"><span class="material-symbols-outlined">redo</span></button>
+          <button class="text-on-surface-variant hover:text-primary transition-colors" onclick="navigate('launch')"><span class="material-symbols-outlined">close</span></button>
+        </div>
+      </header>
+      <div class="flex-1 flex">
+        <div class="flex-1 relative bg-surface-container-lowest p-lg">
+          <div class="w-full h-full rounded-2xl overflow-hidden border border-outline-variant/20 bg-black/40 relative flex items-center justify-center">
+            <video id="overlay-video" controls style="max-width:100%;max-height:100%;display:none"></video>
+            <div class="text-center" id="overlay-placeholder"><span class="material-symbols-outlined text-[80px] text-on-surface-variant opacity-20">play_circle</span><p class="text-headline-md text-on-surface-variant opacity-40 mt-md">Load a recording to edit</p></div>
+          </div>
+        </div>
+        <div class="w-80 bg-surface-container border-l border-outline-variant/20 p-lg overflow-y-auto">
+          <h4 class="text-label-md font-bold mb-lg uppercase tracking-wider opacity-60">Overlay Layers</h4>
+          <div class="space-y-2">
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-surface-container-high border border-primary/30"><span class="material-symbols-outlined text-primary">text_fields</span><div class="flex-1"><span class="text-label-md block">Title Card</span><span class="text-label-sm text-on-surface-variant">Visible</span></div></div>
+            <div class="flex items-center gap-3 p-3 rounded-xl hover:bg-surface-container-high transition-colors"><span class="material-symbols-outlined text-secondary">image</span><div class="flex-1"><span class="text-label-md block">Logo Watermark</span><span class="text-label-sm text-on-surface-variant">Visible</span></div></div>
+            <div class="flex items-center gap-3 p-3 rounded-xl hover:bg-surface-container-high transition-colors"><span class="material-symbols-outlined text-tertiary">subscriptions</span><div class="flex-1"><span class="text-label-md block">CTA Overlay</span><span class="text-label-sm text-on-surface-variant">Hidden</span></div></div>
+          </div>
+          <div class="mt-lg pt-lg border-t border-outline-variant/20">
+            <h4 class="text-label-md font-bold mb-lg uppercase tracking-wider opacity-60">Add Element</h4>
+            <div class="grid grid-cols-3 gap-2">
+              <button class="p-3 rounded-xl bg-surface-container-high hover:bg-surface-variant transition-colors text-center"><span class="material-symbols-outlined text-on-surface-variant">text_fields</span><span class="text-label-sm block mt-1">Text</span></button>
+              <button class="p-3 rounded-xl bg-surface-container-high hover:bg-surface-variant transition-colors text-center"><span class="material-symbols-outlined text-on-surface-variant">image</span><span class="text-label-sm block mt-1">Image</span></button>
+              <button class="p-3 rounded-xl bg-surface-container-high hover:bg-surface-variant transition-colors text-center"><span class="material-symbols-outlined text-on-surface-variant">music_note</span><span class="text-label-sm block mt-1">Audio</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ===== SETTINGS ===== -->
+<div class="page flex-col" id="page-settings">
+  <div class="flex h-screen">
+    <aside class="w-[260px] h-screen bg-surface-container border-r border-outline-variant/20 flex flex-col py-xl px-lg flex-shrink-0">
+      <div class="mb-xl"><h2 class="text-headline-md font-bold">Creator Workspace</h2><p class="text-label-sm text-on-surface-variant">Pro Account</p></div>
+      <nav class="flex-1 space-y-2">
+        <a class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-surface-container-high transition-colors text-on-surface-variant" onclick="navigate('launch')"><span class="material-symbols-outlined">home</span></a>
+        <a class="flex items-center gap-3 px-4 py-3 rounded-xl bg-surface-container-high text-primary font-bold transition-colors" onclick="navigate('settings')"><span class="material-symbols-outlined">settings</span><span class="text-body-md">Settings</span></a>
+      </nav>
+      <div class="mt-auto pt-6"><button class="w-full bg-primary-container text-on-primary-container py-3 rounded-xl text-label-md mb-4 hover:opacity-90 transition-opacity" onclick="navigate('source')">New Recording</button></div>
+    </aside>
+    <main class="flex-1 min-h-screen">
+      <header class="sticky top-0 z-40 w-full backdrop-blur-xl bg-surface/80 flex items-center justify-between h-20 px-xl border-b border-outline-variant/20">
+        <div class="flex items-center gap-4"><span class="text-headline-md font-bold tracking-tight">Cue Studio</span><span class="h-6 w-px bg-outline-variant mx-2"></span><h2 class="text-label-md text-on-surface-variant">Settings</h2></div>
+        <div class="flex items-center gap-4"><button class="bg-primary text-white px-6 py-2 rounded-full text-label-md hover:bg-primary/90 transition-all">Export</button><button class="text-on-surface-variant hover:text-primary transition-colors" onclick="navigate('launch')"><span class="material-symbols-outlined">close</span></button></div>
+      </header>
+      <div class="p-xl max-w-container-max mx-auto overflow-y-auto" style="max-height:calc(100vh - 80px)">
+        <div class="max-w-2xl space-y-lg">
+          <div class="glass-panel p-8 rounded-2xl">
+            <h3 class="text-headline-md mb-lg">Recording</h3>
+            <div class="space-y-4">
+              <div><label class="text-label-md text-on-surface-variant block mb-2">Default Video Quality</label><select class="w-full bg-surface-container-high border border-outline-variant/20 rounded-xl p-4 text-body-md"><option value="high">High</option><option value="medium" selected>Medium</option><option value="low">Low</option></select></div>
+              <div><label class="text-label-md text-on-surface-variant block mb-2">Recording Directory</label><div class="bg-surface-container-low p-3 rounded-xl text-body-sm text-on-surface-variant" id="settings-recording-dir">Loading...</div></div>
+              <div class="flex items-center justify-between"><div><span class="text-label-md">Show countdown before recording</span><p class="text-body-sm text-on-surface-variant">3-2-1 countdown</p></div><label class="relative inline-flex items-center cursor-pointer"><input checked class="sr-only peer" type="checkbox"/><div class="w-12 h-7 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-primary"></div></label></div>
+            </div>
+          </div>
+          <div class="glass-panel p-8 rounded-2xl">
+            <h3 class="text-headline-md mb-lg">About</h3>
+            <div class="space-y-3">
+              <div class="flex justify-between py-2"><span class="text-on-surface-variant">Version</span><span>Cue Studio 1.0.0</span></div>
+              <div class="flex justify-between py-2"><span class="text-on-surface-variant">Engine</span><span>Electron + WebRTC</span></div>
+              <div class="flex justify-between py-2"><span class="text-on-surface-variant">Storage</span><span id="settings-storage">-</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ===== LIBRARY ===== -->
+<div class="page flex-col" id="page-library">
+  <div class="flex h-screen">
+    <aside class="w-[260px] h-screen bg-surface-container border-r border-outline-variant/20 flex flex-col py-xl px-lg flex-shrink-0">
+      <div class="mb-xl"><h2 class="text-headline-md font-bold">Cue Studio</h2><p class="text-label-sm text-on-surface-variant mt-1 opacity-70">Solo Creator Mode</p></div>
+      <nav class="flex-1 space-y-1">
+        <a class="flex items-center gap-md text-on-surface-variant px-4 py-3 hover:bg-surface-container-highest transition-colors" onclick="navigate('launch')"><span class="material-symbols-outlined">home</span><span class="text-body-md">Home</span></a>
+        <a class="flex items-center gap-md text-primary font-bold border-l-2 border-primary bg-surface-container-high px-4 py-3" onclick="navigate('library')"><span class="material-symbols-outlined fill">video_library</span><span class="text-body-md">Library</span></a>
+        <a class="flex items-center gap-md text-on-surface-variant px-4 py-3 hover:bg-surface-container-highest transition-colors" onclick="navigate('settings')"><span class="material-symbols-outlined">settings</span><span class="text-body-md">Settings</span></a>
+      </nav>
+      <div class="mt-auto"><button class="w-full bg-primary-container text-on-primary-container py-3 rounded-lg text-label-md flex items-center justify-center gap-sm hover:opacity-90 transition-all" onclick="navigate('source')"><span class="material-symbols-outlined">videocam</span> New Recording</button></div>
+    </aside>
+    <main class="flex-1 flex flex-col">
+      <header class="h-16 flex items-center justify-between px-xl max-w-container-max mx-auto w-full">
+        <div class="flex items-center gap-md"><h2 class="text-headline-md font-bold">Library</h2><span class="h-4 w-px bg-outline-variant mx-sm"></span><span class="text-label-md text-on-surface-variant" id="lib-count">Loading...</span></div>
+        <div class="flex items-center gap-xl">
+          <div class="flex items-center gap-md px-md py-sm bg-surface-container-low rounded-full border border-outline-variant/30 cursor-pointer"><span class="material-symbols-outlined text-primary text-[18px]">bolt</span><span class="text-label-sm text-on-surface-variant" id="lib-storage">-</span></div>
+          <button class="text-on-surface-variant hover:text-primary transition-colors" onclick="navigate('launch')"><span class="material-symbols-outlined">close</span></button>
+        </div>
+      </header>
+      <section class="flex-1 overflow-y-auto px-xl pb-xl">
+        <div class="max-w-container-max mx-auto">
+          <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-lg mt-lg mb-2xl">
+            <div class="relative w-full md:w-[420px]"><span class="material-symbols-outlined absolute left-md top-1/2 -translate-y-1/2 text-on-surface-variant opacity-60">search</span><input class="w-full bg-surface-container-low border border-outline-variant/30 rounded-xl py-md pl-2xl pr-md text-body-md focus:outline-none focus:border-primary/50 text-on-surface placeholder:text-on-surface-variant/40" id="lib-search" placeholder="Search recordings..." oninput="renderLibrary()"/></div>
+            <button class="p-md bg-surface-container-low rounded-lg border border-outline-variant/30 text-on-surface-variant hover:text-primary transition-all" onclick="renderLibrary()"><span class="material-symbols-outlined">refresh</span></button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-xl" id="lib-grid">
+            <div class="col-span-full text-center py-2xl"><span class="material-symbols-outlined text-[48px] text-on-surface-variant opacity-30">video_library</span><p class="text-headline-md text-on-surface-variant mt-md">No recordings yet</p><p class="text-body-md text-on-surface-variant opacity-60 mt-sm">Start a new recording to see it here</p></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+// ===== THEME =====
+const html = document.documentElement;
+function toggleTheme() {
+  const isDark = html.classList.contains('dark');
+  html.classList.toggle('dark', !isDark);
+  html.classList.toggle('light', isDark);
+  document.getElementById('theme-icon').textContent = isDark ? 'dark_mode' : 'light_mode';
+  localStorage.setItem('cue-studio-theme', isDark ? 'light' : 'dark');
+}
+(function initTheme() {
+  const saved = localStorage.getItem('cue-studio-theme') || 'dark';
+  html.classList.add(saved);
+  if (saved === 'light') html.classList.remove('dark');
+  document.getElementById('theme-icon').textContent = saved === 'dark' ? 'light_mode' : 'dark_mode';
+})();
+
+// ===== NAVIGATION =====
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const target = document.getElementById('page-' + page);
+  if (target) target.classList.add('active');
+  closeOverlay('paused');
+  closeOverlay('quick-settings-panel');
+  if (page === 'library') renderLibrary();
+  if (page === 'settings') updateSettingsPage();
+}
+function closeOverlay(id) { const el = document.getElementById('page-' + id); if (el) el.style.display = 'none'; }
+function showOverlay(id) { const el = document.getElementById('page-' + id); if (el) el.style.display = 'flex'; }
+
+// ===== LAYOUT =====
+let selectedLayout = 'side';
+function selectLayout(el) {
+  document.querySelectorAll('.glass-card[data-layout]').forEach(c => c.classList.remove('layout-active'));
+  el.classList.add('layout-active');
+  selectedLayout = el.dataset.layout;
+}
+
+// ===== SOURCE SELECTION =====
+let screenStream = null, cameraStream = null, audioStream = null;
+let mirrorCamera = false;
+let selectedScreenInfo = null, selectedCameraInfo = null;
+
+async function selectScreen() {
+  try {
+    const sysAudio = document.getElementById('sys-audio-toggle')?.classList.contains('toggle-active');
+    screenStream = await navigator.mediaDevices.getDisplayMedia({
+      video: { width: { ideal: 3840 }, height: { ideal: 2160 }, frameRate: { ideal: 60 } },
+      audio: sysAudio ? true : false,
+    });
+    const vid = document.getElementById('screen-preview');
+    vid.srcObject = screenStream;
+    vid.style.display = '';
+    document.getElementById('screen-placeholder').style.display = 'none';
+    document.getElementById('select-screen-btn').textContent = 'Change Screen';
+    const track = screenStream.getVideoTracks()[0];
+    const settings = track.getSettings();
+    selectedScreenInfo = { width: settings.width, height: settings.height };
+    document.getElementById('screen-info').classList.remove('hidden');
+    document.getElementById('screen-info').textContent = `${settings.width}x${settings.height} @ ${settings.frameRate || 60} FPS`;
+    track.onended = () => { screenStream = null; vid.style.display = 'none'; document.getElementById('screen-placeholder').style.display = ''; document.getElementById('select-screen-btn').textContent = 'Select Screen'; document.getElementById('screen-info').classList.add('hidden'); updateNextBtn(); };
+    updateNextBtn();
+  } catch (e) {
+    if (e.name !== 'NotAllowedError' && e.name !== 'AbortError') {
+      alert('Screen capture failed: ' + e.message);
+    }
+    console.log('Screen capture cancelled or failed:', e);
+  }
+}
+
+async function refreshCameras() {
+  const sel = document.getElementById('camera-select');
+  try {
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    const cams = devices.filter(d => d.kind === 'videoinput');
+    sel.innerHTML = '<option value="">Select a camera...</option>' + cams.map(m => `<option value="${m.deviceId}">${m.label || 'Camera'}</option>`).join('');
+  } catch (e) { console.log(e); }
+}
+
+async function selectCamera() {
+  const sel = document.getElementById('camera-select');
+  const deviceId = sel?.value;
+  if (!deviceId) { alert('Please select a camera from the dropdown first.'); return; }
+  try {
+    if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
+    cameraStream = await navigator.mediaDevices.getUserMedia({
+      video: { deviceId: { exact: deviceId }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+      audio: false,
+    });
+    const vid = document.getElementById('camera-preview');
+    vid.srcObject = cameraStream;
+    vid.style.display = '';
+    document.getElementById('camera-placeholder').style.display = 'none';
+    const track = cameraStream.getVideoTracks()[0];
+    selectedCameraInfo = { width: track.getSettings().width, height: track.getSettings().height };
+    updateNextBtn();
+  } catch (e) {
+    console.log('Camera access failed:', e);
+    if (e.name === 'NotReadableError') alert('Camera is in use by another application.');
+    else if (e.name === 'NotAllowedError') alert('Camera access denied. Please grant permission.');
+    else alert('Could not access camera: ' + e.message);
+  }
+}
+
+function stopCamera() {
+  if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
+  document.getElementById('camera-preview').style.display = 'none';
+  document.getElementById('camera-placeholder').style.display = '';
+  selectedCameraInfo = null;
+  updateNextBtn();
+}
+
+async function refreshMics() {
+  const sel = document.getElementById('mic-select');
+  try {
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    const mics = devices.filter(d => d.kind === 'audioinput');
+    sel.innerHTML = '<option value="">None (no microphone)</option>' + mics.map(m => `<option value="${m.deviceId}">${m.label || 'Microphone'}</option>`).join('');
+    if (mics.length > 0) sel.value = mics[0].deviceId;
+  } catch (e) { console.log(e); }
+}
+
+function updateNextBtn() {
+  const btn = document.getElementById('next-to-layout-btn');
+  const enabled = screenStream !== null;
+  btn.disabled = !enabled;
+  btn.style.opacity = enabled ? '1' : '0.4';
+}
+
+// ===== RECORDING ENGINE =====
+let mediaRecorder = null;
+let recordedChunks = [];
+let isRecording = false;
+let isPaused = false;
+let recSeconds = 0;
+let recTimerInterval = null;
+let compositeStream = null;
+let animationId = null;
+let lastSavedPath = null;
+let lastSavedFile = null;
+
+// Quality presets for MediaRecorder
+function getMimeType() {
+  const types = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm;codecs=h264,opus', 'video/webm;codecs=av1,opus', 'video/webm'];
+  for (const t of types) { if (MediaRecorder.isTypeSupported(t)) return t; }
+  return 'video/webm';
+}
+
+function getVideoBitsPerSecond() {
+  const q = document.getElementById('quality-select')?.value || 'medium';
+  return q === 'high' ? 25000000 : q === 'low' ? 5000000 : 12000000;
+}
+
+function getAudioBitsPerSecond() { return 128000; }
+
+function getCanvasSize() {
+  const w = selectedScreenInfo?.width || 1920;
+  const h = selectedScreenInfo?.height || 1080;
+  if (selectedLayout === 'side') return { w: w * 2, h };
+  if (selectedLayout === 'stacked') return { w, h: h * 2 };
+  return { w, h };
+}
+
+// Composite rendering
+function startComposite(onFrame) {
+  const { w, h } = getCanvasSize();
+  const canvas = document.getElementById('composite-canvas');
+  const canvasVid = document.getElementById('composite-video');
+  canvas.width = w;
+  canvas.height = h;
+  canvas.style.display = '';
+  canvasVid.style.display = 'none';
+
+  const ctx = canvas.getContext('2d');
+  let screenVid = document.getElementById('screen-preview');
+  let cameraVid = document.getElementById('camera-preview');
+
+  function draw() {
+    ctx.fillStyle = '#060e20';
+    ctx.fillRect(0, 0, w, h);
+
+    const sw = selectedScreenInfo?.width || 1920;
+    const sh = selectedScreenInfo?.height || 1080;
+    const cw = selectedCameraInfo?.width || 640;
+    const ch = selectedCameraInfo?.height || 480;
+
+    if (selectedLayout === 'side') {
+      const half = w / 2;
+      // Screen left half
+      if (screenStream) ctx.drawImage(screenVid, 0, 0, half, h);
+      // Camera right half
+      if (cameraStream && cameraVid.srcObject) {
+        ctx.save();
+        if (mirrorCamera) { ctx.translate(w, 0); ctx.scale(-1, 1); }
+        ctx.drawImage(cameraVid, half, 0, half, h);
+        ctx.restore();
+      }
+    } else if (selectedLayout === 'stacked') {
+      const half = h / 2;
+      if (screenStream) ctx.drawImage(screenVid, 0, 0, w, half);
+      if (cameraStream && cameraVid.srcObject) {
+        ctx.save();
+        if (mirrorCamera) { ctx.translate(w, 0); ctx.scale(-1, 1); }
+        ctx.drawImage(cameraVid, 0, half, w, half);
+        ctx.restore();
+      }
+    } else if (selectedLayout === 'pip') {
+      if (screenStream) ctx.drawImage(screenVid, 0, 0, w, h);
+      if (cameraStream && cameraVid.srcObject) {
+        const pw = Math.round(w * 0.25), ph = Math.round(pw * ch / cw);
+        const px = w - pw - 20, py = h - ph - 20;
+        ctx.save();
+        ctx.beginPath(); ctx.roundRect(px - 4, py - 4, pw + 8, ph + 8, 12); ctx.clip();
+        ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.fillRect(px - 4, py - 4, pw + 8, ph + 8);
+        if (mirrorCamera) { ctx.translate(w, 0); ctx.scale(-1, 1); ctx.drawImage(cameraVid, w - px - pw, py, pw, ph); }
+        else ctx.drawImage(cameraVid, px, py, pw, ph);
+        ctx.restore();
+      }
+    } else if (selectedLayout === 'narrator') {
+      const barH = Math.round(h * 0.2);
+      if (screenStream) ctx.drawImage(screenVid, 0, 0, w, h - barH);
+      if (cameraStream && cameraVid.srcObject) {
+        ctx.save();
+        if (mirrorCamera) { ctx.translate(w, 0); ctx.scale(-1, 1); }
+        ctx.drawImage(cameraVid, 0, h - barH, w, barH);
+        ctx.restore();
+      }
+    } else if (selectedLayout === 'camera') {
+      if (cameraStream && cameraVid.srcObject) {
+        ctx.save();
+        if (mirrorCamera) { ctx.translate(w, 0); ctx.scale(-1, 1); }
+        ctx.drawImage(cameraVid, 0, 0, w, h);
+        ctx.restore();
+      }
+      // Screen PIP on camera
+      if (screenStream) {
+        const pw = Math.round(w * 0.3), ph = Math.round(pw * sh / sw);
+        ctx.drawImage(screenVid, w - pw - 16, 16, pw, ph);
+      }
+    }
+
+    // FPS counter
+    const now = performance.now();
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    ctx.font = '14px Geist';
+    ctx.fillText(`Cue Studio • ${sw}x${sh}`, 16, 30);
+
+    if (onFrame && canvas) {
+      try {
+        const fps = 60;
+        document.getElementById('fps-display').textContent = Math.round(fps) + ' FPS';
+      } catch {}
+    }
+
+    animationId = requestAnimationFrame(draw);
+  }
+
+  draw();
+
+  // Create composite stream
+  try {
+    compositeStream = canvas.captureStream(30);
+    if (audioStream) {
+      compositeStream.addTrack(audioStream.getAudioTracks()[0]);
+    }
+  } catch (e) { console.error('Canvas capture error:', e); }
+}
+
+function stopComposite() {
+  if (animationId) { cancelAnimationFrame(animationId); animationId = null; }
+  const canvas = document.getElementById('composite-canvas');
+  canvas.style.display = 'none';
+  if (compositeStream) { compositeStream.getTracks().forEach(t => t.stop()); compositeStream = null; }
+}
+
+// ===== START SESSION (from layout -> record) =====
+function startSession() {
+  navigate('record');
+  document.getElementById('rec-placeholder').style.display = 'none';
+  document.getElementById('rec-resolution').textContent = `${selectedScreenInfo?.width || '?'}x${selectedScreenInfo?.height || '?'}`;
+
+  // Show camera PIP if available
+  if (cameraStream) {
+    const pipVid = document.getElementById('pip-video');
+    pipVid.srcObject = cameraStream;
+    document.getElementById('pip-container').style.display = '';
+  }
+
+  // Start composite canvas
+  startComposite();
+
+  // Update mic icon
+  updateMicIcon();
+}
+
+function exitRecord() {
+  if (isRecording) {
+    if (confirm('Recording in progress. Stop and discard?')) {
+      discardRecording();
+    }
+    return;
+  }
+  stopComposite();
+  document.getElementById('rec-placeholder').style.display = '';
+  navigate('launch');
+}
+
+function updateMicIcon() {
+  const sel = document.getElementById('mic-select');
+  const icon = document.getElementById('mic-icon');
+  icon.textContent = sel?.value ? 'mic' : 'mic_off';
+  document.getElementById('qs-mic-name').textContent = sel?.selectedOptions[0]?.text?.split(' - ')[0] || 'None';
+}
+
+// ===== RECORD CONTROL =====
+function startRecording() {
+  if (!screenStream) { alert('No screen selected.'); return; }
+
+  const mimeType = getMimeType();
+  const bitsPerSecond = getVideoBitsPerSecond();
+  const audioBits = getAudioBitsPerSecond();
+
+  // Get audio if selected
+  const micSel = document.getElementById('mic-select');
+  if (micSel?.value) {
+    navigator.mediaDevices.getUserMedia({ audio: { deviceId: micSel.value } })
+      .then(s => { audioStream = s; beginRec(mimeType, bitsPerSecond, audioBits); })
+      .catch(() => beginRec(mimeType, bitsPerSecond, audioBits));
+  } else {
+    beginRec(mimeType, bitsPerSecond, audioBits);
+  }
+}
+
+function beginRec(mimeType, bitsPerSecond, audioBits) {
+  if (!compositeStream) { startComposite(); }
+
+  try {
+    const stream = compositeStream || canvas.captureStream(30);
+    if (audioStream) {
+      const audioTrack = audioStream.getAudioTracks()[0];
+      if (audioTrack && !stream.getAudioTracks().includes(audioTrack)) {
+        stream.addTrack(audioTrack);
+      }
+    }
+    // Also add screen audio if available
+    if (screenStream) {
+      const screenAudio = screenStream.getAudioTracks()[0];
+      if (screenAudio) stream.addTrack(screenAudio);
+    }
+  } catch (e) { console.error(e); }
+
+  const stream = compositeStream;
+  recordedChunks = [];
+  mediaRecorder = new MediaRecorder(stream, {
+    mimeType,
+    videoBitsPerSecond: bitsPerSecond,
+    audioBitsPerSecond: audioBits,
+  });
+
+  isRecording = true;
+  isPaused = false;
+  recSeconds = 0;
+
+  const btn = document.getElementById('record-btn');
+  const icon = document.getElementById('record-icon');
+  const st = document.getElementById('status-text');
+  const tm = document.getElementById('timer-display');
+  const tb = document.getElementById('rec-top-bar');
+  const badge = document.getElementById('rec-mode-badge');
+
+  btn.className = 'group/btn relative w-32 h-32 flex items-center justify-center rounded-full bg-error text-on-error shadow-[0_0_50px_rgba(189,194,255,0.3)] hover:scale-105 active:scale-95 transition-all duration-300';
+  icon.textContent = 'stop';
+  st.textContent = 'Recording Live';
+  st.className = 'text-label-sm uppercase tracking-widest text-error recording-pulse';
+  badge.textContent = '● REC';
+  badge.className = 'ml-md px-3 py-1 rounded-full bg-error/20 border border-error/30 text-label-sm uppercase tracking-widest text-error recording-pulse';
+
+  mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) recordedChunks.push(e.data); };
+
+  mediaRecorder.onstop = async () => {
+    isRecording = false;
+    clearInterval(recTimerInterval);
+    const blob = new Blob(recordedChunks, { type: mimeType });
+    const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+    const dateStr = new Date().toISOString().slice(0, 19).replace(/[:-]/g, '');
+    const fileName = `CueStudio_${dateStr}.${ext}`;
+
+    try {
+      const path = await window.cueStudio.saveRecording(blob, fileName);
+      lastSavedPath = path;
+      lastSavedFile = fileName;
+      navigate('complete');
+      loadCompleteScreen(fileName, path, blob);
+    } catch (e) {
+      console.error('Save failed:', e);
+      // Fallback: download
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = fileName; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    btn.className = 'group/btn relative w-32 h-32 flex items-center justify-center rounded-full bg-primary text-on-primary-container shadow-[0_0_50px_rgba(189,194,255,0.3)] hover:scale-105 active:scale-95 transition-all duration-300';
+    icon.textContent = 'fiber_manual_record';
+    st.textContent = 'Ready to Record';
+    st.className = 'text-label-sm uppercase tracking-widest text-primary-container';
+    tm.textContent = '00:00:00';
+    tb.classList.remove('opacity-0', 'pointer-events-none');
+    badge.textContent = 'Live Preview';
+    badge.className = 'ml-md px-3 py-1 rounded-full bg-surface-container-high border border-outline-variant/20 text-label-sm uppercase tracking-widest text-primary';
+
+    // Cleanup audio
+    if (audioStream) { audioStream.getTracks().forEach(t => t.stop()); audioStream = null; }
+  };
+
+  mediaRecorder.start(1000); // dump data every second
+
+  recTimerInterval = setInterval(() => {
+    recSeconds++;
+    const hrs = Math.floor(recSeconds / 3600).toString().padStart(2, '0');
+    const mins = Math.floor((recSeconds % 3600) / 60).toString().padStart(2, '0');
+    const secs = (recSeconds % 60).toString().padStart(2, '0');
+    tm.textContent = hrs + ':' + mins + ':' + secs;
+    document.getElementById('paused-timer').textContent = mins + ':' + secs;
+  }, 1000);
+
+  tb.classList.add('opacity-0', 'pointer-events-none');
+}
+
+function pauseRecording() {
+  if (mediaRecorder && mediaRecorder.state === 'recording') {
+    mediaRecorder.pause();
+    isPaused = true;
+    clearInterval(recTimerInterval);
+    showOverlay('paused');
+  }
+}
+
+function resumeRecording() {
+  closeOverlay('paused');
+  if (mediaRecorder && mediaRecorder.state === 'paused') {
+    mediaRecorder.resume();
+    isPaused = false;
+    recTimerInterval = setInterval(() => {
+      recSeconds++;
+      const hrs = Math.floor(recSeconds / 3600).toString().padStart(2, '0');
+      const mins = Math.floor((recSeconds % 3600) / 60).toString().padStart(2, '0');
+      const secs = (recSeconds % 60).toString().padStart(2, '0');
+      document.getElementById('timer-display').textContent = hrs + ':' + mins + ':' + secs;
+      document.getElementById('paused-timer').textContent = mins + ':' + secs;
+    }, 1000);
+  }
+}
+
+function stopRecordingSave() {
+  closeOverlay('paused');
+  if (mediaRecorder && (mediaRecorder.state === 'recording' || mediaRecorder.state === 'paused')) {
+    mediaRecorder.stop();
+  }
+}
+
+function discardRecording() {
+  closeOverlay('paused');
+  if (mediaRecorder) {
+    if (mediaRecorder.state === 'recording' || mediaRecorder.state === 'paused') {
+      mediaRecorder.ondataavailable = null;
+      mediaRecorder.onstop = null;
+      mediaRecorder.stop();
+    }
+    mediaRecorder = null;
+  }
+  recordedChunks = [];
+  isRecording = false;
+  clearInterval(recTimerInterval);
+  const tm = document.getElementById('timer-display');
+  tm.textContent = '00:00:00';
+  document.getElementById('rec-top-bar').classList.remove('opacity-0', 'pointer-events-none');
+  navigate('launch');
+}
+
+// ===== COUNTDOWN =====
+function startCountdown(callback) {
+  const overlay = document.getElementById('page-countdown');
+  const num = document.getElementById('countdown-number');
+  const label = document.getElementById('countdown-label');
+  overlay.style.display = 'flex';
+  let count = 3;
+  num.textContent = count; num.style.color = ''; num.style.animation = 'none';
+  label.textContent = 'Get ready...';
+  setTimeout(() => num.style.animation = 'countPop 1s ease-out', 50);
+
+  const interval = setInterval(() => {
+    count--;
+    if (count > 0) {
+      num.textContent = count; num.style.animation = 'none';
+      setTimeout(() => num.style.animation = 'countPop 1s ease-out', 50);
+    } else if (count === 0) {
+      num.textContent = 'Go!'; num.style.color = 'var(--secondary)'; num.style.animation = 'none';
+      label.textContent = 'Recording now';
+      setTimeout(() => num.style.animation = 'countPop 1s ease-out', 50);
+    } else {
+      clearInterval(interval);
+      overlay.style.display = 'none';
+      if (callback) callback();
+    }
+  }, 1000);
+}
+
+// ===== RECORD BUTTON HANDLER =====
+document.addEventListener('DOMContentLoaded', () => {
+  const recordBtn = document.getElementById('record-btn');
+  if (recordBtn) {
+    recordBtn.addEventListener('click', () => {
+      if (isRecording) { pauseRecording(); }
+      else {
+        const countdownEnabled = document.querySelector('#page-settings input[type="checkbox"]')?.checked !== false;
+        if (countdownEnabled) startCountdown(() => startRecording());
+        else startRecording();
+      }
+    });
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.altKey && e.key.toLowerCase() === 'r') {
+      const qs = document.getElementById('page-quick-settings-panel');
+      if (qs) qs.style.display = qs.style.display === 'none' ? 'flex' : 'none';
+    }
+    if (e.key === ' ' && isRecording && !isPaused) { e.preventDefault(); pauseRecording(); }
+    if (e.key === 'Escape') {
+      const qs = document.getElementById('page-quick-settings-panel');
+      if (qs.style.display === 'flex') { closeOverlay('quick-settings-panel'); return; }
+      const p = document.getElementById('page-paused');
+      if (p.style.display === 'flex') { closeOverlay('paused'); return; }
+      const cd = document.getElementById('page-countdown');
+      if (cd.style.display === 'flex') { cd.style.display = 'none'; return; }
+      if (document.getElementById('page-record').classList.contains('active')) {
+        exitRecord();
+      }
+    }
+    // R to start recording from record page
+    if ((e.key === 'r' || e.key === 'R') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const recordPage = document.getElementById('page-record');
+      if (recordPage?.classList.contains('active') && !isRecording && !isPaused) {
+        const countdownEnabled = document.querySelector('#page-settings input[type="checkbox"]')?.checked !== false;
+        if (countdownEnabled) startCountdown(() => startRecording());
+        else startRecording();
+      }
+    }
+  });
+
+  // Request mic permission so device labels show up
+  navigator.mediaDevices.getUserMedia({ audio: true })
+    .then(s => { s.getTracks().forEach(t => t.stop()); refreshMics(); refreshCameras(); })
+    .catch(() => { refreshMics(); refreshCameras(); });
+  updateMicIcon();
+  document.getElementById('mic-select')?.addEventListener('change', updateMicIcon);
+
+  // Wire system audio toggle
+  document.getElementById('sys-audio-toggle')?.addEventListener('click', function() {
+    const isOn = this.classList.toggle('toggle-active');
+    this.querySelector('span').classList.toggle('translate-x-5');
+    // Re-select screen with or without audio
+    if (screenStream) {
+      screenStream.getVideoTracks().forEach(t => t.stop());
+      screenStream = null;
+    }
+  });
+
+  // Wire settings quality selector
+  document.querySelector('#page-settings select')?.addEventListener('change', function() {
+    const qs = document.getElementById('quality-select');
+    if (qs) qs.value = this.value;
+  });
+  document.getElementById('quality-select')?.addEventListener('change', function() {
+    const ss = document.querySelector('#page-settings select');
+    if (ss) ss.value = this.value;
+  });
+});
+
+// ===== COMPLETE SCREEN =====
+let currentRecordingPath = null;
+let currentRecordingFile = null;
+let currentRecordingBlob = null;
+
+function loadCompleteScreen(fileName, filePath, blob) {
+  currentRecordingPath = filePath;
+  currentRecordingBlob = blob;
+  document.getElementById('complete-filename').textContent = fileName;
+
+  const dur = document.getElementById('timer-display').textContent;
+  document.getElementById('complete-duration').textContent = dur || '00:00';
+
+  const res = selectedScreenInfo ? `${selectedScreenInfo.width}x${selectedScreenInfo.height}` : '-';
+  document.getElementById('complete-resolution').textContent = res;
+
+  const size = blob ? (blob.size / (1024 * 1024)).toFixed(1) + ' MB' : '-';
+  document.getElementById('complete-size').textContent = size;
+
+  // Hide playback initially
+  document.getElementById('playback-video').style.display = 'none';
+  document.getElementById('playback-placeholder').style.display = '';
+}
+
+function playRecording() {
+  const vid = document.getElementById('playback-video');
+  const placeholder = document.getElementById('playback-placeholder');
+  if (currentRecordingPath && currentRecordingBlob) {
+    const url = URL.createObjectURL(currentRecordingBlob);
+    vid.src = url;
+    vid.style.display = '';
+    placeholder.style.display = 'none';
+    vid.play();
+  }
+}
+
+async function exportRecording() {
+  if (!currentRecordingBlob || !currentRecordingFile) return;
+  try {
+    const result = await window.cueStudio.showSaveDialog(currentRecordingFile);
+    if (!result.canceled && result.filePath) {
+      const arrayBuf = await currentRecordingBlob.arrayBuffer();
+      await window.cueStudio.writeFile(result.filePath, new Uint8Array(arrayBuf));
+      alert('Exported successfully!');
+    }
+  } catch (e) { console.error(e); }
+}
+
+function showInFolder() {
+  if (currentRecordingPath) window.cueStudio.openInExplorer(currentRecordingPath);
+}
+
+async function deleteRecording() {
+  if (!currentRecordingFile) return;
+  if (!confirm('Delete this recording permanently?')) return;
+  try {
+    await window.cueStudio.deleteRecording(currentRecordingFile);
+    navigate('library');
+  } catch (e) { console.error(e); }
+}
+
+// ===== LIBRARY =====
+async function renderLibrary() {
+  const grid = document.getElementById('lib-grid');
+  const count = document.getElementById('lib-count');
+  const storage = document.getElementById('lib-storage');
+  try {
+    const recs = await window.cueStudio.getRecordings();
+    count.textContent = recs.length + ' recordings';
+    const totalSize = recs.reduce((s, r) => s + r.size, 0);
+    storage.textContent = (totalSize / (1024 * 1024 * 1024)).toFixed(1) + 'GB used';
+
+    if (recs.length === 0) {
+      grid.innerHTML = '<div class="col-span-full text-center py-2xl"><span class="material-symbols-outlined text-[48px] text-on-surface-variant opacity-30">video_library</span><p class="text-headline-md text-on-surface-variant mt-md">No recordings yet</p><p class="text-body-md text-on-surface-variant opacity-60 mt-sm">Start a new recording to see it here</p></div>';
+      return;
+    }
+
+    const search = (document.getElementById('lib-search').value || '').toLowerCase();
+    const filtered = recs.filter(r => r.fileName.toLowerCase().includes(search));
+
+    grid.innerHTML = filtered.map(r => {
+      const escFile = r.fileName.replace(/'/g, "\\'");
+      const escPath = r.filePath.replace(/'/g, "\\'");
+      return `
+      <div class="glass-card rounded-xl overflow-hidden group cursor-pointer" onclick="openRecording('${escFile}', '${escPath}')">
+        <div class="relative aspect-video bg-surface-container-highest overflow-hidden flex items-center justify-center">
+          <span class="material-symbols-outlined text-[48px] text-on-surface-variant opacity-30">videocam</span>
+          <div class="absolute bottom-md right-md bg-surface/80 backdrop-blur-md px-sm py-xs rounded text-[12px] font-bold">${formatDuration(r)}</div>
+          <div class="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+            <div class="w-14 h-14 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-2xl"><span class="material-symbols-outlined fill">play_arrow</span></div>
+          </div>
+        </div>
+        <div class="p-lg">
+          <div class="flex justify-between items-start mb-sm">
+            <h3 class="text-[16px] text-on-surface group-hover:text-primary transition-colors truncate">${r.fileName}</h3>
+            <span class="material-symbols-outlined text-on-surface-variant opacity-40 hover:opacity-100 text-[18px]" onclick="event.stopPropagation(); deleteRecordingFile('${escFile}')">delete</span>
+          </div>
+          <div class="flex items-center gap-md text-on-surface-variant opacity-60">
+            <span class="text-label-sm">${new Date(r.modifiedAt).toLocaleDateString()}</span>
+            <span class="w-1 h-1 rounded-full bg-outline"></span>
+            <span class="text-label-sm">${(r.size / (1024 * 1024)).toFixed(1)} MB</span>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  } catch (e) { console.error(e); count.textContent = 'Error loading recordings'; }
+}
+
+function formatDuration(r) {
+  // Estimate duration from file size (rough: ~10MB per minute for webm medium)
+  const estMinutes = r.size / (10 * 1024 * 1024);
+  const m = Math.floor(estMinutes);
+  const s = Math.floor((estMinutes - m) * 60);
+  return m + ':' + s.toString().padStart(2, '0');
+}
+
+async function openRecording(fileName, filePath) {
+  navigate('complete');
+  document.getElementById('complete-filename').textContent = fileName;
+  document.getElementById('complete-duration').textContent = '-';
+  document.getElementById('complete-resolution').textContent = '-';
+  document.getElementById('complete-size').textContent = '-';
+  currentRecordingPath = filePath;
+  currentRecordingFile = fileName;
+
+  try {
+    const recs = await window.cueStudio.getRecordings();
+    const match = recs.find(r => r.fileName === fileName);
+    if (match) {
+      const sizeMB = (match.size / (1024 * 1024)).toFixed(1);
+      document.getElementById('complete-size').textContent = sizeMB + ' MB';
+    }
+  } catch {}
+
+  const vid = document.getElementById('playback-video');
+  const placeholder = document.getElementById('playback-placeholder');
+  vid.style.display = 'none';
+  placeholder.style.display = '';
+
+  try {
+    const dataUrl = await window.cueStudio.readFileDataUrl(filePath);
+    if (dataUrl) {
+      vid.src = dataUrl;
+      vid.style.display = '';
+      placeholder.style.display = 'none';
+    }
+  } catch (e) { console.error('Failed to load video:', e); }
+}
+
+async function deleteRecordingFile(fileName) {
+  if (!confirm('Delete this recording?')) return;
+  await window.cueStudio.deleteRecording(fileName);
+  renderLibrary();
+}
+
+// ===== SETTINGS =====
+async function updateSettingsPage() {
+  try {
+    const dir = await window.cueStudio.getRecordingsDir();
+    document.getElementById('settings-recording-dir').textContent = dir;
+    const recs = await window.cueStudio.getRecordings();
+    const totalSize = recs.reduce((s, r) => s + r.size, 0);
+    document.getElementById('settings-storage').textContent = (totalSize / (1024 * 1024 * 1024)).toFixed(2) + ' GB / ' + recs.length + ' files';
+  } catch (e) { console.error(e); }
+}
+
+// ===== LAYOUT TOGGLE =====
+function toggleOrientation(type) {
+  const btns = document.querySelectorAll('.bg-surface-container-high.p-1 button');
+  const previews = document.querySelectorAll('.layout-preview-box');
+  if (type === 'landscape') {
+    btns[0].className = 'px-6 py-2 rounded-full text-label-md transition-all bg-primary-container text-on-primary-fixed';
+    btns[1].className = 'px-6 py-2 rounded-full text-label-md transition-all text-on-surface-variant';
+    previews.forEach(p => p.style.aspectRatio = '16/9');
+  } else {
+    btns[1].className = 'px-6 py-2 rounded-full text-label-md transition-all bg-primary-container text-on-primary-fixed';
+    btns[0].className = 'px-6 py-2 rounded-full text-label-md transition-all text-on-surface-variant';
+    previews.forEach(p => p.style.aspectRatio = '9/16');
+  }
+}
+</script>
+</body>
+</html>
