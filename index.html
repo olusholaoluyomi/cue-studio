@@ -80,6 +80,7 @@ html.light { --surface: #f7f9fb; --on-surface: #191c1e; --surface-dim: #d8dadc; 
 .camera-preview { width: 100%; height: 100%; object-fit: cover; }
 #composite-canvas { width: 100%; height: 100%; object-fit: contain; }
 #playback-video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+.source-card:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
 </style>
 </head>
 <body class="bg-surface text-on-surface">
@@ -585,30 +586,102 @@ let mirrorCamera = false;
 let selectedScreenInfo = null, selectedCameraInfo = null;
 
 async function selectScreen() {
+  // Try getDisplayMedia first (standard Web API)
+  if (navigator.mediaDevices?.getDisplayMedia) {
+    try {
+      const sysAudio = document.getElementById('sys-audio-toggle')?.classList.contains('toggle-active');
+      screenStream = await navigator.mediaDevices.getDisplayMedia({
+        video: { width: { ideal: 3840 }, height: { ideal: 2160 }, frameRate: { ideal: 60 } },
+        audio: sysAudio ? true : false,
+      });
+      return applyScreenStream();
+    } catch (e) {
+      if (e.name === 'NotAllowedError' || e.name === 'AbortError') return; // user cancelled
+      // Fall through to desktopCapturer
+      console.log('getDisplayMedia failed, trying desktopCapturer:', e.message);
+    }
+  }
+
+  // Fallback: use Electron desktopCapturer via IPC
+  if (!window.cueStudio?.getSources) {
+    alert('Screen capture is not supported in this environment.');
+    return;
+  }
+
+  try {
+    const result = await window.cueStudio.getSources({ types: ['screen', 'window'] });
+    if (result.error) { alert('Failed to list sources: ' + result.error); return; }
+    if (!result.length) { alert('No screens or windows found.'); return; }
+    showSourcePicker(result);
+  } catch (e) {
+    alert('Screen capture failed: ' + e.message);
+  }
+}
+
+function showSourcePicker(sources) {
+  const overlay = document.createElement('div');
+  overlay.id = 'source-picker-overlay';
+  overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.7);display:flex;flex-direction:column;align-items:center;justify-content:center;backdrop-filter:blur(8px);';
+  overlay.innerHTML = `
+    <div style="background:var(--surface);border:1px solid var(--outline-variant);border-radius:16px;padding:32px;max-width:800px;width:90%;max-height:80vh;overflow-y:auto;box-shadow:0 25px 50px rgba(0,0,0,0.5);">
+      <h2 style="font-size:24px;font-weight:600;margin-bottom:8px;color:var(--on-surface);">Select a source to record</h2>
+      <p style="color:var(--on-surface-variant);margin-bottom:24px;font-size:14px;">Choose a screen or application window</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;" id="source-grid">
+        ${sources.map(s => `
+          <button class="source-card" data-id="${s.id}" style="background:var(--surface-container-high);border:2px solid var(--outline-variant);border-radius:12px;padding:12px;cursor:pointer;transition:all 0.2s;text-align:center;" onmouseover="this.style.borderColor='var(--primary)'" onmouseout="this.style.borderColor='var(--outline-variant)'">
+            <div style="background:#000;border-radius:8px;overflow:hidden;margin-bottom:8px;aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;">
+              ${s.thumbnail ? `<img src="${s.thumbnail}" style="width:100%;height:100%;object-fit:contain;" />` : '<span style="color:var(--on-surface-variant);font-size:12px;">No preview</span>'}
+            </div>
+            <span style="font-size:13px;font-weight:500;color:var(--on-surface);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${s.name}</span>
+          </button>
+        `).join('')}
+      </div>
+      <button id="source-picker-cancel" style="margin-top:16px;padding:10px 24px;background:var(--surface-container-high);color:var(--on-surface);border:1px solid var(--outline-variant);border-radius:10px;cursor:pointer;font-size:14px;">Cancel</button>
+    </div>`;
+  document.body.appendChild(overlay);
+
+  overlay.querySelectorAll('.source-card').forEach(card => {
+    card.addEventListener('click', async () => {
+      const sourceId = card.dataset.id;
+      overlay.remove();
+      await startScreenCapture(sourceId);
+    });
+  });
+  document.getElementById('source-picker-cancel').addEventListener('click', () => overlay.remove());
+}
+
+async function startScreenCapture(sourceId) {
   try {
     const sysAudio = document.getElementById('sys-audio-toggle')?.classList.contains('toggle-active');
-    screenStream = await navigator.mediaDevices.getDisplayMedia({
-      video: { width: { ideal: 3840 }, height: { ideal: 2160 }, frameRate: { ideal: 60 } },
-      audio: sysAudio ? true : false,
+    screenStream = await navigator.mediaDevices.getUserMedia({
+      audio: sysAudio ? { mandatory: { chromeMediaSource: 'desktop', chromeMediaSourceId: sourceId } } : false,
+      video: {
+        mandatory: {
+          chromeMediaSource: 'desktop',
+          chromeMediaSourceId: sourceId,
+          minWidth: 1280, maxWidth: 3840, minHeight: 720, maxHeight: 2160,
+        },
+      },
     });
-    const vid = document.getElementById('screen-preview');
-    vid.srcObject = screenStream;
-    vid.style.display = '';
-    document.getElementById('screen-placeholder').style.display = 'none';
-    document.getElementById('select-screen-btn').textContent = 'Change Screen';
-    const track = screenStream.getVideoTracks()[0];
-    const settings = track.getSettings();
-    selectedScreenInfo = { width: settings.width, height: settings.height };
-    document.getElementById('screen-info').classList.remove('hidden');
-    document.getElementById('screen-info').textContent = `${settings.width}x${settings.height} @ ${settings.frameRate || 60} FPS`;
-    track.onended = () => { screenStream = null; vid.style.display = 'none'; document.getElementById('screen-placeholder').style.display = ''; document.getElementById('select-screen-btn').textContent = 'Select Screen'; document.getElementById('screen-info').classList.add('hidden'); updateNextBtn(); };
-    updateNextBtn();
+    applyScreenStream();
   } catch (e) {
-    if (e.name !== 'NotAllowedError' && e.name !== 'AbortError') {
-      alert('Screen capture failed: ' + e.message);
-    }
-    console.log('Screen capture cancelled or failed:', e);
+    alert('Screen capture failed: ' + e.message);
   }
+}
+
+function applyScreenStream() {
+  const vid = document.getElementById('screen-preview');
+  vid.srcObject = screenStream;
+  vid.style.display = '';
+  document.getElementById('screen-placeholder').style.display = 'none';
+  document.getElementById('select-screen-btn').textContent = 'Change Screen';
+  const track = screenStream.getVideoTracks()[0];
+  const settings = track.getSettings();
+  selectedScreenInfo = { width: settings.width || 1920, height: settings.height || 1080 };
+  document.getElementById('screen-info').classList.remove('hidden');
+  document.getElementById('screen-info').textContent = `${selectedScreenInfo.width}x${selectedScreenInfo.height} @ ${settings.frameRate || 60} FPS`;
+  track.onended = () => { screenStream = null; vid.style.display = 'none'; document.getElementById('screen-placeholder').style.display = ''; document.getElementById('select-screen-btn').textContent = 'Select Screen'; document.getElementById('screen-info').classList.add('hidden'); updateNextBtn(); };
+  updateNextBtn();
 }
 
 async function refreshCameras() {

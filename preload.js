@@ -15,6 +15,9 @@ contextBridge.exposeInMainWorld('cueStudio', {
   // Read file as data URL for playback
   readFileDataUrl: (filePath) => ipcRenderer.invoke('read-file-data-url', filePath),
 
+  // Get screen/window sources for capture
+  getSources: (options) => ipcRenderer.invoke('get-sources', options),
+
   // Platform info
   platform: process.platform,
 });

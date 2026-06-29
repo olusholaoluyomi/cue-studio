@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, desktopCapturer, session } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -36,7 +36,17 @@ function createWindow() {
   mainWindow.on('closed', () => { mainWindow = null; });
 }
 
-app.whenReady().then(createWindow);
+app.whenReady().then(() => {
+  // Grant display-capture and media permissions
+  session.defaultSession.setPermissionRequestHandler((webContents, permission, callback) => {
+    if (permission === 'media' || permission === 'display-capture') {
+      callback(true);
+    } else {
+      callback(false);
+    }
+  });
+  createWindow();
+});
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 
@@ -107,6 +117,26 @@ ipcMain.handle('write-file', async (event, { filePath, buffer }) => {
 ipcMain.handle('get-recordings-dir', async () => {
   ensureDir(RECORDINGS_DIR);
   return RECORDINGS_DIR;
+});
+
+// Get screen/window sources via desktopCapturer
+ipcMain.handle('get-sources', async (event, options) => {
+  try {
+    const sources = await desktopCapturer.getSources({
+      types: options?.types || ['screen', 'window'],
+      thumbnailSize: { width: 320, height: 200 },
+      fetchWindowIcons: true,
+    });
+    return sources.map(s => ({
+      id: s.id,
+      name: s.name,
+      appIcon: s.appIcon?.toDataURL(),
+      thumbnail: s.thumbnail?.toDataURL(),
+      display_id: s.display_id || '',
+    }));
+  } catch (e) {
+    return { error: e.message };
+  }
 });
 
 // Read file as data URL for playback
